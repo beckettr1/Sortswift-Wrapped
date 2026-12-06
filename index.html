@@ -8,15 +8,15 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="SortSwift Wrapped">
 <meta property="og:description" content="Rip open a pack of your year in sales. A fan-made year-in-review for SortSwift sellers.">
-<meta property="og:url" content="https://beckettr1.github.io/Sortswift-Wrapped/">
-<meta property="og:image" content="https://beckettr1.github.io/Sortswift-Wrapped/og.jpg">
+<meta property="og:url" content="https://wrapped.brassandboard.com/">
+<meta property="og:image" content="https://wrapped.brassandboard.com/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A holographic booster pack labeled SortSwift Wrapped">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SortSwift Wrapped">
 <meta name="twitter:description" content="Rip open a pack of your year in sales. A fan-made year-in-review for SortSwift sellers.">
-<meta name="twitter:image" content="https://beckettr1.github.io/Sortswift-Wrapped/og.jpg">
+<meta name="twitter:image" content="https://wrapped.brassandboard.com/og.jpg">
 <meta name="theme-color" content="#0b0a10">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -67,6 +67,9 @@ button:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offs
 .how ol{margin:0 0 14px;padding-left:22px;display:grid;gap:6px}
 .how p{font-size:13px;color:var(--mute);margin:0 0 14px}
 .fine{font-size:13px;color:var(--mute);margin:0}
+.maker{font-size:14px;color:var(--mute);margin:0}
+.maker a,.note a{color:var(--ink);font-weight:600;text-decoration-color:var(--acc);text-underline-offset:3px}
+.maker a:hover,.note a:hover{color:var(--acc)}
 </style>
 <section class="band start" id="start"><div class="in">
   <div class="logo">
@@ -95,7 +98,10 @@ button:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offs
     </ol>
     <p>Your sales stay on your computer. Nothing is sent anywhere.</p>
   </details>
+  <div style="display:grid;gap:6px">
+  <p class="maker">Made by Beckett from <a href="https://www.brassandboard.com/" target="_blank" rel="noopener">Brass &amp; Board</a></p>
   <p class="fine">A fan-made tool. Not made by or affiliated with SortSwift.</p>
+  </div>
 </div></section>
 
 <style>
@@ -293,7 +299,7 @@ body.done .sum{display:block}
       <div class="panel"><h2>Best sellers</h2><div class="rows" id="tCard"></div></div>
       <div class="panel"><h2>Top sets</h2><div class="rows" id="tSet"></div></div>
     </div>
-    <p class="note">Counts come from your Sales Report. Times use your computer's time zone. A fan-made tool, not affiliated with SortSwift.</p>
+    <p class="note">Counts come from your Sales Report. Times use your computer's time zone. Made by Beckett from <a href="https://www.brassandboard.com/" target="_blank" rel="noopener">Brass &amp; Board</a>. A fan-made tool, not affiliated with SortSwift.</p>
   </div></section>
 </div>
 
@@ -314,7 +320,7 @@ const wait = ms => new Promise(r => setTimeout(r, RM.matches ? 0 : ms));
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 const BACK = `<div class="side back"><div><svg viewBox="22 31 44 34" aria-hidden="true"><use href="#star"/></svg><span>Wrapped</span></div></div>`;
 // Shown on the share image so people can find the tool.
-const SITE_URL = 'beckettr1.github.io/Sortswift-Wrapped';
+const SITE_URL = 'wrapped.brassandboard.com';
 // Optional: your Cloudflare Worker address (see worker.js). Lets card art appear in the share image.
 const ART_PROXY = 'https://wrapped-art.beckettreynolds32.workers.dev';
 const tcgImg = id => `https://tcgplayer-cdn.tcgplayer.com/product/${id}_in_1000x1000.jpg`;
@@ -551,7 +557,7 @@ async function drawShare(s, fmt, useArt = true) {
   });
   x.textAlign = 'center';
   x.fillStyle = '#f6f3ff'; x.font = '600 30px Inter, sans-serif'; x.fillText('Open yours at ' + SITE_URL, W / 2, L.url);
-  x.fillStyle = '#8d87a0'; x.font = '500 22px Inter, sans-serif'; x.fillText('A fan-made tool, not affiliated with SortSwift', W / 2, L.dis); x.textAlign = 'left';
+  x.fillStyle = '#8d87a0'; x.font = '500 22px Inter, sans-serif'; x.fillText('Made by Beckett from Brass & Board  ·  not affiliated with SortSwift', W / 2, L.dis); x.textAlign = 'left';
   try { const url = c.toDataURL('image/png'); return await new Promise(res => c.toBlob(b => res({ blob: b, url }), 'image/png')); }
   catch { return useArt ? drawShare(s, fmt, false) : { blob: null, url: '' }; }
 }
