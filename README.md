@@ -6,8 +6,13 @@ Not made by or affiliated with SortSwift.
 
 ## Files
 
-- `index.html`: the page (pack opening, cards, summary, share image)
+- `index.html`: the page (pack opening, cards, summary, share images)
 - `compute.js`: turns Sales Report rows into stats
+- `favicon.svg`, `apple-touch-icon.png`: browser tab and home screen icons
+- `og.jpg`: the preview image shown when the link is pasted into Discord, Facebook, iMessage and so on
+- `worker.js`: the Cloudflare Worker that lets card art appear in the share image (deployed on Cloudflare, not needed on GitHub)
+
+If the site moves to a new address, update `SITE_URL` in `index.html` (printed on the share image) and the `og:url` and `og:image` lines near the top.
 
 ## Put it on GitHub Pages
 

@@ -2,9 +2,14 @@
 (function (root) {
   const num = v => { const n = parseFloat(String(v ?? '').replace(/[$,]/g, '')); return isFinite(n) ? n : 0; };
   const clean = (s, set) => {
-    let n = String(s || '').trim();
-    if (set && n.toLowerCase().startsWith(set.toLowerCase() + ' ')) n = n.slice(set.length + 1).replace(/\s+#?\d+[a-z]?$/i, '');
-    return n.replace(/\s+-\s+#?\d+[a-z]?\/\d+.*$/i, '').replace(/\s+-\s+#?\d+[a-z]?(?=\s|$)/i, '').trim();
+    let n = String(s || '').trim()
+      .replace(/^(magic|pok[eé]mon|one piece|yu-gi-oh!?|lorcana)\s+-\s+/i, '')
+      .replace(/\s+-\s+(near mint|lightly played|moderately played|heavily played|damaged|unopened|sealed)(\s+foil)?$/i, '');
+    const sl = (set || '').toLowerCase();
+    if (sl && n.toLowerCase().startsWith(sl + ': ')) n = n.slice(sl.length + 2);
+    else if (sl && n.toLowerCase().startsWith(sl + ' ')) n = n.slice(sl.length + 1).replace(/\s+#?\d+[a-z]?$/i, '');
+    n = n.replace(/\s+\(\d{2,4}\)$/, '');
+    return n.replace(/\s+-\s+#?\d+[a-z]?\/\d+.*$/i, '').replace(/\s+-\s+#?\d+[a-z]?(?=\s|$)/i, '').replace(/\s+\(\d{2,4}\)$/, '').trim();
   };
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -21,14 +26,17 @@
     for (const r of rows) {
       const t = new Date(r['Date']); if (isNaN(t)) continue;
       const q = num(r['Quantity']) || 1, v = num(r['Line Total (USD)']) - num(r['Refunded Amount (USD)']);
-      const id = r['Order ID'] || r['Date'], name = clean(r['Product'], r['Set']);
+      const id = r['Order ID'] || r['Date'], name = clean(r['Product'], r['Set']) || 'Unnamed item';
       lines++; rev += v; units += q;
       if (!first || t < first) first = t; if (!last || t > last) last = t;
       if (r['Condition'] === 'NM') nm += q;
       add(ch, r['Platform'], { v, u: q, n: id }); add(game, r['Game'], { v, u: q, n: id });
-      add(card, name, { v, u: q });
-      const tid = String(r['TCGplayer Id'] || '').trim();
-      if (/^\d+$/.test(tid)) { const cc = card.get(name); cc.ids = cc.ids || new Map(); cc.ids.set(tid, (cc.ids.get(tid) || 0) + q); cc.game = cc.game || r['Game']; } add(set, r['Set'], { v, u: q });
+      const tid = String(r['TCGplayer Id'] || '').trim(), hasId = /^\d+$/.test(tid);
+      const ck = hasId ? 'id:' + tid : 'n:' + name.toLowerCase();
+      add(card, ck, { v, u: q }); const cc = card.get(ck);
+      cc.id = hasId ? tid : ''; cc.game = cc.game || r['Game'] || ''; cc.set = cc.set || r['Set'] || '';
+      cc.names = cc.names || new Map(); cc.names.set(name, (cc.names.get(name) || 0) + q);
+      add(set, r['Set'], { v, u: q });
       add(state, r['Buyer Region'], { v, u: q, n: id });
       const mk = t.getFullYear() * 100 + t.getMonth(); add(mon, mk, { v, u: q, n: id });
       const o = ord.get(id) || { v: 0, u: 0, p: r['Platform'], t }; o.v += v; o.u += q; ord.set(id, o);
@@ -44,7 +52,8 @@
     const bestDay = dCount.indexOf(Math.max(...dCount)), bestHr = hCount.indexOf(Math.max(...hCount));
     const channels = [...ch.entries()].map(([k, c]) => ({ name: k, v: c.v, u: c.u, o: c.n.size })).sort((a, b) => b.o - a.o);
     const games = top(game, 'u').map(([k, c]) => ({ name: k, v: c.v, u: c.u }));
-    const cards = top(card, 'u').map(([k, c]) => ({ name: k, u: c.u, v: c.v, game: c.game || '', id: c.ids ? [...c.ids.entries()].sort((a, b) => b[1] - a[1])[0][0] : '' }));
+    const pick = m => [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0];
+    const cards = top(card, 'u').map(([k, c]) => ({ name: pick(c.names), u: c.u, v: c.v, game: c.game, set: c.set, id: c.id }));
     const sets = top(set, 'u').map(([k, c]) => ({ name: k, v: c.v, u: c.u }));
     const states = [...state.entries()].map(([k, c]) => ({ name: k, o: c.n.size })).sort((a, b) => b.o - a.o);
     const bestMonth = [...months].sort((a, b) => b.o - a.o)[0];
