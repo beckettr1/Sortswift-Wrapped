@@ -258,6 +258,8 @@ const pct = v => Math.round(v * 100) + '%';
 const RAR = ['Common', 'Uncommon', 'Holo', 'Rare', 'Mythic', 'Secret rare', 'Legendary'];
 const BACK = `<div class="side back"><div><svg viewBox="22 31 44 34" aria-hidden="true"><use href="#star"/></svg><span>Wrapped</span></div></div>`;
 let S = null, CARDS = [], i = 0, phase = 'start';
+// Optional: your Cloudflare Worker address (see worker.js), e.g. 'https://wrapped-art.yourname.workers.dev'. Lets card art appear in the share image.
+const ART_PROXY = 'https://wrapped-art.beckettreynolds32.workers.dev';
 const tcgImg = id => `https://tcgplayer-cdn.tcgplayer.com/product/${id}_in_1000x1000.jpg`;
 const scryImg = id => `https://api.scryfall.com/cards/tcgplayer/${id}?format=image&version=normal`;
 const isMagic = g => /^magic/i.test(g || '');
@@ -350,7 +352,7 @@ function fit(x, text, max, size, min, font) {
   return t;
 }
 function loadArt(id, game) {
-  const srcs = id ? [tcgImg(id)].concat(isMagic(game) ? [scryImg(id)] : []) : [];
+  const srcs = id ? (ART_PROXY ? [ART_PROXY.replace(/\/$/, '') + '/' + id] : []).concat([tcgImg(id)], isMagic(game) ? [scryImg(id)] : []) : [];
   return new Promise(res => { const tryNext = () => { const u = srcs.shift(); if (!u) return res(null);
     const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer';
     const to = setTimeout(() => { im.src = ''; tryNext(); }, 6000);
