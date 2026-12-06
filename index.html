@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SortSwift Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE occasion: a seller's year as a pack opening, glamorous and a little theatrical
+   IDEA a sealed booster pack you rip open, then flip each card, rarest last
+   PICTURE the foil pack centre stage, then one large holo card at a time on a dark spotlit table
+   COLOUR table black #0b0a10 with a spotlight, card stock #17141f, holo foil sweep, coral #ff5a4e, gold #ffd36b
+   TYPE Archivo Black display + Inter text
+   LAYOUT start: logo, upload, help in one centred column; opening: full-screen stage; summary: total, card spread, breakdown */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0c11);--ink:light-dark(#16141c,#f1eff6);--mute:light-dark(#5d5968,#a9a4b6);--line:light-dark(#e6e3ec,#26232f);--panel:light-dark(#f6f4f9,#16141d);--card:#17141f;--acc:#ff5a4e;--gold:#ffd36b;--foil:linear-gradient(115deg,#ff7a6b,#ffd36b 22%,#7ef0c2 45%,#6bb8ff 68%,#c99bff 85%,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,.btn{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+.solid{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+.fx{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a6b"/><stop offset=".3" stop-color="#ffd36b"/><stop offset=".55" stop-color="#7ef0c2"/><stop offset=".8" stop-color="#6bb8ff"/><stop offset="1" stop-color="#c99bff"/></linearGradient><path id="star" d="M44 37l3.6 7.6 8.4 1-6.2 5.7 1.6 8.3L44 55.5l-7.4 4.1 1.6-8.3L32 45.6l8.4-1z" fill="url(#fl)"/></defs></svg>
+
+<style>
+.start{min-height:100svh;display:grid;place-items:center;text-align:center}
+.start .in{display:grid;gap:26px;justify-items:center;width:min(520px,100%)}
+.logo{display:grid;justify-items:center;gap:14px}
+.logo svg{width:96px;height:120px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.25))}
+.logo h1{font-size:clamp(40px,8vw,64px)}
+.drop{width:100%;border:2px dashed var(--line);border-radius:20px;padding:28px 20px;display:grid;gap:12px;justify-items:center;background:var(--panel);transition:border-color .2s}
+.drop.on{border-color:var(--acc)}
+.drop p{margin:0;font-size:14px;color:var(--mute)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+#status{font-size:14px;font-weight:600;min-height:1.5em}
+#status.err{color:var(--acc)}
+.how{width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:0 16px}
+.how summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.how ol{margin:0 0 14px;padding-left:22px;display:grid;gap:6px}
+.how p{font-size:13px;color:var(--mute);margin:0 0 14px}
+.fine{font-size:13px;color:var(--mute);margin:0}
+</style>
+<section class="band start" id="start"><div class="in">
+  <div class="logo">
+    <svg viewBox="0 0 96 120" aria-hidden="true"><rect x="20" y="10" width="64" height="92" rx="9" fill="url(#fl)" transform="rotate(12 52 56)" opacity=".55"/>
+      <rect x="12" y="14" width="64" height="92" rx="9" fill="url(#fl)"/>
+      <rect x="17" y="19" width="54" height="82" rx="6" fill="#17141f"/>
+      <rect x="22" y="31" width="44" height="34" rx="4" fill="#2c2640"/>
+      <use href="#star"/>
+      <rect x="22" y="71" width="44" height="22" rx="3" fill="#f3efe6"/>
+      <rect x="22" y="24" width="26" height="3" rx="1.5" fill="#f6f3ff"/>
+    </svg>
+    <h1>SortSwift <span class="fx">Wrapped</span></h1>
+  </div>
+  <div class="drop" id="drop">
+    <label class="btn solid" for="file">Upload your Sales Report<input type="file" id="file" accept=".csv,text/csv"></label>
+    <p>Or drop the CSV here. It's read in your browser and never uploaded.</p>
+    <div id="status" role="status"></div>
+  </div>
+  <details class="how">
+    <summary>How do I get my Sales Report?</summary>
+    <ol>
+      <li>In SortSwift, open <b>Orders</b>, then <b>Sales Report</b>.</li>
+      <li>Change the period to <b>This Year</b>.</li>
+      <li>Click <b>Export CSV</b>.</li>
+      <li>Upload that file here.</li>
+    </ol>
+    <p>Your sales stay on your computer. Nothing is sent anywhere.</p>
+  </details>
+  <p class="fine">A fan-made tool. Not made by or affiliated with SortSwift.</p>
+</div></section>
+
+<style>
+.stage{position:fixed;inset:0;z-index:5;color:#f6f3ff;background:radial-gradient(60% 55% at 50% 42%,#2a2340 0%,#14111d 55%,#0b0a10 100%);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 120%,rgba(255,255,255,.025) 0 2px,transparent 2px 14px);pointer-events:none}
+.st-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(4vw,16px);position:relative;z-index:2}
+.st-top b{font:400 15px "Archivo Black",sans-serif}
+.st-top button{border-color:rgba(255,255,255,.35);font-size:14px;min-height:40px}
+.table{position:relative;display:grid;place-items:center;perspective:1400px;padding:8px 16px}
+.hint{text-align:center;padding:10px 16px 22px;font-size:15px;color:#cfc9e0;position:relative;z-index:2;min-height:3.4em}
+.hint b{color:#fff}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
+.dots i.on{background:var(--gold)}
+/* the pack */
+.pack{position:relative;width:min(270px,64vw);aspect-ratio:5/8;cursor:pointer;border:0;padding:0;background:none;color:#fff;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-1.5deg)}}
+.pack .body,.pack .lid{position:absolute;left:0;right:0;background:var(--foil);background-size:260% 260%;animation:sheen 6s linear infinite;overflow:hidden}
+@keyframes sheen{to{background-position:260% 0}}
+.pack .lid{top:0;height:14%;border-radius:10px 10px 0 0;clip-path:polygon(0 0,100% 0,100% 82%,95% 100%,90% 82%,85% 100%,80% 82%,75% 100%,70% 82%,65% 100%,60% 82%,55% 100%,50% 82%,45% 100%,40% 82%,35% 100%,30% 82%,25% 100%,20% 82%,15% 100%,10% 82%,5% 100%,0 82%);transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .7s}
+.pack .body{top:12%;bottom:0;border-radius:0 0 12px 12px;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;transition:transform .8s ease-in .15s,opacity .6s .3s}
+.pack .lid::after,.pack .body::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 18%,transparent 82%,rgba(0,0,0,.35))}
+.pack .label{position:relative;z-index:1;background:#17141f;border-radius:10px;padding:18px 14px;width:78%;display:grid;gap:8px;justify-items:center;box-shadow:0 0 0 3px rgba(255,255,255,.5)}
+.pack .label svg{width:54px;height:54px}
+.pack .label h2{font-size:clamp(20px,6vw,26px)}
+.pack .label span{font-size:12px;color:#cfc9e0}
+.pack .yr{position:relative;z-index:1;font:400 clamp(44px,14vw,64px)/1 "Archivo Black",sans-serif;color:#17141f;mix-blend-mode:multiply;opacity:.75}
+.pack.ripped{animation:none;cursor:default}
+.pack.ripped .lid{transform:translate(40%,-160%) rotate(28deg);opacity:0}
+.pack.ripped .body{transform:translateY(120%);opacity:0}
+.burst{position:absolute;width:min(560px,130vw);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,211,107,.22) 0 6deg,transparent 6deg 18deg);mask:radial-gradient(closest-side,#000 30%,transparent 100%);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent 100%);opacity:0;pointer-events:none;animation:spin 18s linear infinite}
+.burst.on{opacity:1;transition:opacity .5s}
+.burst.hot{background:repeating-conic-gradient(from 0deg,rgba(255,122,107,.3) 0 6deg,rgba(201,155,255,.0) 6deg 12deg,rgba(126,240,194,.25) 12deg 18deg,transparent 18deg 24deg)}
+@keyframes spin{to{rotate:360deg}}
+</style>
+<section class="stage" id="stage" hidden aria-label="Pack opening">
+  <div class="st-top"><b>SortSwift <span class="fx">Wrapped</span></b><button id="skip" type="button">Skip to summary</button></div>
+  <div class="table" id="table">
+    <div class="burst" id="burst"></div>
+    <button class="pack" id="pack" type="button" aria-label="Rip open the pack">
+      <span class="lid"></span>
+      <span class="body">
+        <span class="label">
+          <svg viewBox="22 31 44 34" aria-hidden="true"><use href="#star"/></svg>
+          <h2>SortSwift Wrapped</h2>
+          <span id="packCount">11 cards inside</span>
+        </span>
+        <span class="yr" id="packYear">2026</span>
+      </span>
+    </button>
+    <div id="slot"></div>
+  </div>
+  <div class="hint" id="hint" aria-live="polite"><b>Tap the pack to rip it open</b></div>
+</section>
+
+<style>
+.flip{position:relative;width:min(320px,74vw,calc((100svh - 220px) * .716));aspect-ratio:63/88;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.3,1.15);cursor:pointer;animation:deal .55s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes deal{from{transform:translateY(60vh) rotate(-12deg) scale(.8)}}
+.flip.up{transform:rotateY(180deg)}
+.flip:focus,.pack:focus,.pack:focus-visible{outline:none}
+.flip.out{transition:transform .5s ease-in,opacity .5s;transform:rotateY(180deg) translateX(130%) rotate(-18deg);opacity:0}
+.side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px}
+.back{background:#17141f;padding:8px;box-shadow:0 30px 50px -20px rgba(0,0,0,.8)}
+.back div{height:100%;border-radius:12px;border:3px solid transparent;background:linear-gradient(#211c30,#16131f) padding-box,var(--foil) border-box;display:grid;place-items:center;align-content:center;gap:10px}
+.back svg{width:38%;height:auto}
+.back span{font:400 14px "Archivo Black",sans-serif;color:#cfc9e0}
+.front{transform:rotateY(180deg)}
+.tcg{height:100%;border-radius:18px;padding:7px;background:var(--foil);background-size:300% 300%;box-shadow:0 30px 50px -20px rgba(0,0,0,.8);position:relative;animation:sheen 9s linear infinite}
+.tcg.r4,.tcg.r5,.tcg.r6{box-shadow:0 0 0 2px rgba(255,211,107,.6),0 0 60px 4px rgba(255,211,107,.35),0 30px 50px -20px rgba(0,0,0,.8)}
+.face{height:100%;border-radius:12px;background:var(--card);color:#f6f3ff;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:12px;gap:10px;overflow:hidden;position:relative}
+.face::after{content:"";position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-60%);pointer-events:none}
+.flip.up .face::after{animation:glint 1.3s .45s ease-out}
+@keyframes glint{to{transform:translateX(60%)}}
+.nb{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;font:400 clamp(19px,5.4vw,23px)/1.1 "Archivo Black",sans-serif;letter-spacing:-.01em}
+.nb b{font:400 12px "Archivo Black",sans-serif;color:var(--acc);white-space:nowrap}
+.r4 .nb b,.r5 .nb b,.r6 .nb b{color:var(--gold)}
+.art{border-radius:8px;position:relative;overflow:hidden;display:grid;align-content:center;justify-items:center;text-align:center;padding:12px;background:radial-gradient(120% 90% at 30% 10%,#2c2640,#141120)}
+.art::before{content:"";position:absolute;inset:0;background:var(--foil);opacity:.16;mix-blend-mode:screen}
+.r5 .art::before,.r6 .art::before{opacity:.32}
+.big{position:relative;font:400 clamp(26px,8vw,40px)/1 "Archivo Black",sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.art.pic{padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cimg{position:relative;flex:1 1 0;min-height:0;height:100%;width:auto;max-width:80%;object-fit:contain;border-radius:6px;margin-bottom:8px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7))}
+.art.pic .big{font-size:clamp(22px,6.5vw,30px)}
+.art.pic .small{margin-top:4px}
+.small{position:relative;font-size:13px;color:#cfc9e0;margin-top:8px}
+.txt{background:#f3efe6;color:#1d1a24;border-radius:6px;padding:9px 10px;font-size:13px;line-height:1.4}
+.txt i{display:block;color:#6a6474;margin-top:4px}
+.ft{display:flex;justify-content:space-between;font-size:11px;color:#a9a2bd}
+.minibars{position:relative;display:grid;gap:5px;width:100%;margin-top:12px;text-align:left}
+.mb{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px;align-items:center;font-size:12px;color:#e7e2f4}
+.mb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb i{display:block;height:9px;border-radius:5px;background:var(--foil);background-size:200% 100%}
+.cols{display:flex;align-items:flex-end;gap:4px;height:70px;width:100%;margin-top:12px;position:relative}
+.cols div{flex:1;display:grid;align-content:end;gap:3px;height:100%;font-size:10px;color:#cfc9e0;text-align:center}
+.cols i{display:block;border-radius:4px 4px 0 0;background:#4a4262}
+.cols .hot i{background:var(--acc)}
+</style>
+
+<style>
+.sum{display:none}
+body.done .sum{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;background:radial-gradient(70% 120% at 80% 0%,#2a2340,#0b0a10);color:#f6f3ff}
+.hero p{margin:6px 0 0;color:#cfc9e0}
+.hero .tot{font:400 clamp(44px,9vw,88px)/1 "Archivo Black",sans-serif;letter-spacing:-.03em}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.acts button{border-color:rgba(255,255,255,.4)}
+.acts .solid{background:#f6f3ff!important;color:#17141f!important;border-color:#f6f3ff!important}
+.spread{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44vw),1fr));gap:16px;background:#0b0a10}
+.spread .tcg{aspect-ratio:63/88;height:auto;animation:none;box-shadow:0 14px 24px -16px rgba(0,0,0,.8)}
+.spread .big{font-size:clamp(17px,3.4vw,24px);overflow-wrap:normal}
+.spread .art.pic .big{font-size:clamp(15px,3vw,20px)}
+.spread .minibars,.spread .cols{display:none}
+.spread .txt{font-size:12px}
+.spread .txt i{display:none}
+.spread .face{padding:9px;gap:7px}
+.spread .nb{font-size:clamp(15px,3.6vw,17px)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}
+.panel h2{font-size:24px;margin-bottom:12px}
+.rows{display:grid;gap:8px}
+.r{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r i{display:block;height:12px;border-radius:6px;background:var(--acc)}
+.r b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.note{color:var(--mute);font-size:13px;margin-top:20px}
+.share{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px 48px;align-items:center;background:#0b0a10;color:#f6f3ff}
+.share img{width:100%;border-radius:14px;box-shadow:0 24px 40px -20px rgba(0,0,0,.9);display:block;aspect-ratio:4/5;background:#17141f}
+.share h2{font-size:clamp(28px,4vw,40px)}
+.share p{color:#cfc9e0;margin:10px 0 18px;max-width:46ch}
+.share .solid{background:#f6f3ff!important;color:#17141f!important;border-color:#f6f3ff!important}
+#dlMsg{font-size:14px;color:#cfc9e0;margin:12px 0 0;min-height:1.4em}
+@media(max-width:760px){.share{grid-template-columns:minmax(0,1fr)}.share img{max-width:360px}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}.r{grid-template-columns:minmax(0,8em) minmax(0,1fr) auto}}
+</style>
+<div class="sum">
+  <section class="band hero"><div>
+      <h1>Your <span id="sYear">2026</span> <span class="fx">pull</span></h1>
+      <p id="range"></p>
+      <div class="acts">
+        <button id="replay" type="button" class="solid">Open the pack again</button>
+        <button id="copy" type="button">Copy summary</button>
+        <button id="again" type="button">Upload another file</button>
+      </div>
+    </div>
+    <div class="tot" id="sTot"></div>
+  </section>
+  <section class="band share" aria-label="Share image">
+    <img id="shareImg" alt="Your SortSwift Wrapped summary image">
+    <div>
+      <h2>Your share card</h2>
+      <p>One image with your highlights, sized for Instagram, Facebook and Discord.</p>
+      <button id="dl" type="button" class="solid">Download image</button>
+      <p id="dlMsg" role="status"></p>
+    </div>
+  </section>
+  <section class="band spread" id="spread" aria-label="All your cards"></section>
+  <section class="band" style="background:var(--panel)"><div class="wrap">
+    <div class="grid2">
+      <div class="panel"><h2>Orders by channel</h2><div class="rows" id="tChan"></div></div>
+      <div class="panel"><h2>Orders by month</h2><div class="rows" id="tMon"></div></div>
+      <div class="panel"><h2>Most sold cards</h2><div class="rows" id="tCard"></div></div>
+      <div class="panel"><h2>Top sets</h2><div class="rows" id="tSet"></div></div>
+    </div>
+    <p class="note">Counts come from your Sales Report. Times use your computer's time zone. A fan-made tool, not affiliated with SortSwift.</p>
+  </div></section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="compute.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd = (v, d) => v.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits: d ?? (v >= 1000 ? 0 : 2)});
+const n0 = v => Math.round(v).toLocaleString('en-US');
+const fmtD = t => t.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+const hour = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
+const pct = v => Math.round(v * 100) + '%';
+const RAR = ['Common', 'Uncommon', 'Holo', 'Rare', 'Mythic', 'Secret rare', 'Legendary'];
+const BACK = `<div class="side back"><div><svg viewBox="22 31 44 34" aria-hidden="true"><use href="#star"/></svg><span>Wrapped</span></div></div>`;
+let S = null, CARDS = [], i = 0, phase = 'start';
+const tcgImg = id => `https://tcgplayer-cdn.tcgplayer.com/product/${id}_in_1000x1000.jpg`;
+const scryImg = id => `https://api.scryfall.com/cards/tcgplayer/${id}?format=image&version=normal`;
+const isMagic = g => /^magic/i.test(g || '');
+window.artFail = el => { const alt = el.dataset.alt; if (alt) { el.dataset.alt = ''; el.src = alt; } else { el.closest('.art')?.classList.remove('pic'); el.remove(); } };
+
+const bars = (list, k) => { const m = Math.max(...list.map(x => x[k]), 1);
+  return `<div class="minibars">${list.map(x => `<div class="mb"><span>${esc(x.name)}</span><i style="width:${Math.max(4, x[k] / m * 100)}%"></i></div>`).join('')}</div>`; };
+function face(c, k, tot) {
+  return `<div class="tcg r${c.r}"><div class="face">
+    <div class="nb"><span>${esc(c.name)}</span><b>${esc(RAR[c.r])}</b></div>
+    <div class="art${c.img ? ' pic' : ''}">${c.img ? `<img class="cimg" src="${tcgImg(c.img)}" data-alt="${isMagic(c.game) ? scryImg(c.img) : ''}" alt="" loading="eager" referrerpolicy="no-referrer" onerror="artFail(this)">` : ''}<div class="big">${esc(c.big)}</div><div class="small">${esc(c.small)}</div>${c.extra || ''}</div>
+    <div class="txt">${esc(c.text)}${c.flavor ? `<i>${esc(c.flavor)}</i>` : ''}</div>
+    <div class="ft"><span>SortSwift Wrapped</span><span>${k} / ${tot}</span></div></div></div>`;
+}
+
+function build(s) {
+  const days = Math.max(1, Math.round((s.last - s.first) / 864e5));
+  const c0 = s.channels[0], g0 = s.games[0], k0 = s.cards[0], set0 = s.sets.find(x => x.name), st0 = s.states[0];
+  const months = s.months.slice(-7), mMax = Math.max(...months.map(m => m.o), 1), dMax = Math.max(...s.dCount, 1), dn = ['S','M','T','W','T','F','S'];
+  const C = (r, name, big, small, text, flavor, extra, img, game) => ({ r, name, big, small, text, flavor, extra, img, game });
+  return [
+    C(0, 'Busiest day', s.bestDay, `${n0(s.bestDayOrders)} orders`, `Peak hour: ${hour(s.bestHr)}, with ${n0(s.bestHrOrders)} orders.`, '',
+      `<div class="cols">${s.dCount.map((c, j) => `<div class="${c === dMax ? 'hot' : ''}"><i style="height:${Math.max(3, c / dMax * 52)}px"></i>${dn[j]}</div>`).join('')}</div>`),
+    C(1, 'Shipped to', String(s.states.length), s.states.length === 1 ? 'state or region' : 'states and regions', st0 ? `Most orders went to ${st0.name}: ${n0(st0.o)} of them.` : 'No ship-to regions in this file.', 'Cards everywhere.'),
+    C(1, 'Main game', g0.name, pct(g0.u / s.units) + ' of cards sold', `${n0(g0.u)} cards and products from this game.`, '', bars(s.games.slice(0, 4), 'u')),
+    C(2, 'Top set', set0 ? set0.name : 'None', set0 ? `${n0(set0.u)} sold` : '', `${pct(s.nmShare)} of what you sold was Near Mint.`, 'Grade-ready.'),
+    C(2, 'Most sold card', k0.name, `${n0(k0.u)} copies`, 'Your best mover by count.', 'Restock this one.', '', k0.id, k0.game),
+    C(3, 'Cards sold', n0(s.units), 'cards and products', `About ${(s.units / s.orders).toFixed(1)} per order, ${n0(s.units / days * 7)} a week.`, 'That is a lot of toploaders.'),
+    C(3, 'Best month', `${s.bestMonth.label} ${s.bestMonth.year}`, `${n0(s.bestMonth.o)} orders`, 'Your busiest month of the year.', '',
+      `<div class="cols">${months.map(m => `<div class="${m === s.bestMonth ? 'hot' : ''}"><i style="height:${Math.max(3, m.o / mMax * 52)}px"></i>${esc(m.label)}</div>`).join('')}</div>`),
+    C(3, 'Best channel', c0.name, `${n0(c0.o)} orders`, `${pct(c0.o / s.orders)} of all your orders came from here.`, '', bars(s.channels.slice(0, 5), 'o')),
+    C(4, 'Biggest order', `${n0(s.bigOrd.u)} items`, 'in one order', `On ${s.bigOrd.p}, ${fmtD(s.bigOrd.t)}.`, 'Someone had a very good day.'),
+    C(5, 'Biggest single sale', usd(s.big.price), s.big.name, `${s.big.set ? s.big.set + ', ' : ''}sold on ${s.big.platform}, ${fmtD(s.big.t)}.`, 'The chase card.', '', s.big.id, s.big.game),
+    C(6, 'Orders shipped', n0(s.orders), `${fmtD(s.first)} to ${fmtD(s.last)}`, `${n0(s.orders)} packages out the door in ${n0(days)} days.`, 'Every pull counts.')
+  ];
+}
+
+function hint(html) { $('hint').innerHTML = html; }
+function dots() { return `<div class="dots">${CARDS.map((_, j) => `<i class="${j < i ? 'on' : ''}"></i>`).join('')}</div>`; }
+function openStage() {
+  phase = 'pack'; i = 0; document.body.classList.remove('done'); $('start').hidden = true; $('stage').hidden = false;
+  $('pack').className = 'pack'; $('pack').hidden = false; $('slot').innerHTML = ''; $('burst').className = 'burst';
+  hint('<b>Tap the pack to rip it open</b>'); $('pack').focus();
+}
+function rip() {
+  if (phase !== 'pack') return; phase = 'ripping'; $('pack').classList.add('ripped');
+  setTimeout(() => { $('pack').hidden = true; deal(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 950);
+}
+function deal() {
+  phase = 'back'; const c = CARDS[i];
+  $('slot').innerHTML = `<div class="flip" id="cur" tabindex="0" role="button" aria-label="Card ${i + 1} of ${CARDS.length}, tap to flip">${BACK}<div class="side front">${face(c, i + 1, CARDS.length)}</div></div>`;
+  $('burst').className = 'burst';
+  hint(`<b>Tap to flip</b>${i === CARDS.length - 1 ? ' · last card' : ''}${dots()}`); $('cur').focus();
+}
+function flip() {
+  const c = CARDS[i]; phase = 'up'; $('cur').classList.add('up');
+  if (c.r >= 4) $('burst').className = 'burst on' + (c.r >= 5 ? ' hot' : '');
+  i++; hint(`${c.r >= 4 ? `<b>${RAR[c.r]}!</b> ` : ''}${i < CARDS.length ? 'Tap for the next card' : 'Tap to see your summary'}${dots()}`);
+}
+function next() {
+  if (i >= CARDS.length) return summary();
+  phase = 'leaving'; $('cur').classList.add('out');
+  setTimeout(deal, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 380);
+}
+function advance() { if (phase === 'pack') rip(); else if (phase === 'back') flip(); else if (phase === 'up') next(); }
+function summary() {
+  phase = 'summary'; $('stage').hidden = true; document.body.classList.add('done'); window.scrollTo(0, 0);
+}
+
+function render(s) {
+  S = s; CARDS = build(s);
+  const yr = s.last.getFullYear();
+  $('packYear').textContent = yr; $('sYear').textContent = yr; $('packCount').textContent = `${CARDS.length} cards inside`;
+  $('sTot').textContent = n0(s.orders) + ' orders';
+  $('range').textContent = `${fmtD(s.first)} to ${fmtD(s.last)} · ${n0(s.units)} cards and products sold`;
+  $('spread').innerHTML = CARDS.map((c, j) => face(c, j + 1, CARDS.length)).join('');
+  const rowsHtml = (list, val, fmt, name) => { const m = Math.max(...list.map(val), 1);
+    return list.map(x => `<div class="r"><span title="${esc(name(x))}">${esc(name(x))}</span><i style="width:${Math.max(2, val(x) / m * 100)}%"></i><b>${esc(fmt(x))}</b></div>`).join(''); };
+  $('tChan').innerHTML = rowsHtml(s.channels, x => x.o, x => n0(x.o) + ' orders', x => x.name);
+  $('tMon').innerHTML = rowsHtml(s.months, x => x.o, x => n0(x.o) + ' orders', x => `${x.label} ${x.year}`);
+  $('tCard').innerHTML = rowsHtml(s.cards.slice(0, 8), x => x.u, x => n0(x.u) + ' sold', x => x.name);
+  $('tSet').innerHTML = rowsHtml(s.sets.filter(x => x.name).slice(0, 8), x => x.u, x => n0(x.u) + ' sold', x => x.name);
+}
+let shareBlob = null, dlNs = null, dlTried = false;
+async function getDl() { if (!dlTried) { dlTried = true; try { dlNs = await window.claude?.use?.('downloads') ?? null; } catch { dlNs = null; } } return dlNs; }
+function fit(x, text, max, size, min, font) {
+  let f = size; x.font = `${font} ${f}px ${font.includes('400') ? '"Archivo Black"' : 'Inter'}, sans-serif`;
+  while (x.measureText(text).width > max && f > min) { f -= 2; x.font = x.font.replace(/\d+px/, f + 'px'); }
+  let t = text; while (x.measureText(t).width > max && t.length > 2) t = t.slice(0, -2) + '…';
+  return t;
+}
+function loadArt(id, game) {
+  const srcs = id ? [tcgImg(id)].concat(isMagic(game) ? [scryImg(id)] : []) : [];
+  return new Promise(res => { const tryNext = () => { const u = srcs.shift(); if (!u) return res(null);
+    const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer';
+    const to = setTimeout(() => { im.src = ''; tryNext(); }, 6000);
+    im.onload = () => { clearTimeout(to); res(im); }; im.onerror = () => { clearTimeout(to); tryNext(); }; im.src = u; }; tryNext(); });
+}
+async function drawShare(s, useArt = true) {
+  try { await Promise.all([document.fonts.load('400 80px "Archivo Black"'), document.fonts.load('600 30px Inter'), document.fonts.load('400 30px Inter')]); } catch {}
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const bg = x.createRadialGradient(W / 2, 420, 40, W / 2, 520, 900); bg.addColorStop(0, '#2d2545'); bg.addColorStop(.55, '#15121e'); bg.addColorStop(1, '#0b0a10');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const foil = (x0, y0, x1, y1) => { const g = x.createLinearGradient(x0, y0, x1, y1); ['#ff7a6b', '#ffd36b', '#7ef0c2', '#6bb8ff', '#c99bff'].forEach((k, j) => g.addColorStop(j / 4, k)); return g; };
+  x.save(); x.globalAlpha = .07; x.strokeStyle = '#fff'; for (let r = 60; r < 1500; r += 26) { x.beginPath(); x.arc(W / 2, H + 150, r, 0, Math.PI * 2); x.stroke(); } x.restore();
+  x.lineWidth = 10; x.strokeStyle = foil(0, 0, W, H); x.beginPath(); x.roundRect(28, 28, W - 56, H - 56, 36); x.stroke();
+  x.textBaseline = 'alphabetic'; x.fillStyle = '#f6f3ff'; x.font = '400 46px "Archivo Black", sans-serif';
+  const yr = String(s.last.getFullYear()); x.fillText('SortSwift', 90, 140); const w1 = x.measureText('SortSwift ').width;
+  x.fillStyle = foil(90 + w1, 0, 90 + w1 + 240, 0); x.fillText('Wrapped', 90 + w1, 140);
+  x.fillStyle = '#cfc9e0'; x.font = '600 30px Inter, sans-serif'; x.textAlign = 'right'; x.fillText(yr, W - 90, 138); x.textAlign = 'left';
+  x.fillStyle = '#cfc9e0'; x.font = '600 32px Inter, sans-serif'; x.fillText('Orders shipped', 90, 250);
+  x.fillStyle = foil(90, 0, 900, 0); const tot = fit(x, n0(s.orders), W - 180, 170, 90, '400'); x.fillText(tot, 84, 410);
+  x.fillStyle = '#cfc9e0'; x.font = '400 30px Inter, sans-serif';
+  x.fillText(`${fmtD(s.first)} to ${fmtD(s.last)}  ·  ${n0(s.units)} cards and products sold`, 90, 470);
+  const c0 = s.channels[0], g0 = s.games[0], k0 = s.cards[0];
+  const tiles = [
+    ['Biggest sale', usd(s.big.price), s.big.name],
+    ['Most sold card', k0.name, `${n0(k0.u)} copies`],
+    ['Best channel', c0.name, `${n0(c0.o)} orders`],
+    ['Main game', g0.name, `${pct(g0.u / s.units)} of cards sold`],
+    ['Best month', `${s.bestMonth.label} ${s.bestMonth.year}`, `${n0(s.bestMonth.o)} orders`],
+    ['Busiest day', s.bestDay, `${n0(s.bestDayOrders)} orders`]
+  ];
+  const arts = useArt ? await Promise.all([loadArt(s.big.id, s.big.game), loadArt(k0.id, k0.game)]) : [null, null];
+  const tw = (W - 180 - 30) / 2, th = 200;
+  tiles.forEach(([lab, val, sub], j) => {
+    const tx = 90 + (j % 2) * (tw + 30), ty = 540 + Math.floor(j / 2) * (th + 30);
+    x.fillStyle = '#17141f'; x.beginPath(); x.roundRect(tx, ty, tw, th, 22); x.fill();
+    x.lineWidth = 4; x.strokeStyle = j === 0 ? '#ffd36b' : foil(tx, ty, tx + tw, ty + th); x.globalAlpha = j === 0 ? 1 : .7; x.stroke(); x.globalAlpha = 1;
+    const im = j < 2 ? arts[j] : null; let tmax = tw - 60;
+    if (im) { const ah = th - 28, aw = Math.min(ah * im.width / im.height, tw * .36), ax = tx + tw - aw - 14, ay = ty + 14;
+      x.save(); x.beginPath(); x.roundRect(ax, ay, aw, ah, 10); x.clip(); x.drawImage(im, ax, ay, aw, ah); x.restore(); tmax = tw - aw - 60; }
+    x.fillStyle = j === 0 ? '#ffd36b' : '#a9a2bd'; x.font = '600 26px Inter, sans-serif'; x.fillText(lab, tx + 30, ty + 52);
+    x.fillStyle = '#f6f3ff'; x.fillText(fit(x, String(val), tmax, 52, 26, '400'), tx + 30, ty + 122);
+    x.fillStyle = '#cfc9e0'; x.fillText(fit(x, String(sub), tmax, 26, 18, '500'), tx + 30, ty + 168);
+  });
+  x.fillStyle = '#8d87a0'; x.font = '500 24px Inter, sans-serif'; x.textAlign = 'center';
+  x.fillText('Made with SortSwift Wrapped  ·  a fan-made tool, not affiliated with SortSwift', W / 2, H - 70); x.textAlign = 'left';
+  try { const url = c.toDataURL('image/png'); return new Promise(res => c.toBlob(b => res([b, url]), 'image/png')); }
+  catch { return useArt ? drawShare(s, false) : [null, '']; }
+}
+async function makeShare(s) {
+  shareBlob = null; $('dlMsg').textContent = ''; $('dl').disabled = true;
+  const [b, url] = await drawShare(s); shareBlob = b; $('shareImg').src = url; $('dl').disabled = false;
+  const inClaude = !!(window.claude && window.claude.use);
+  if (inClaude && !(await getDl())) { $('dl').hidden = true; $('dlMsg').textContent = 'Press and hold the image (or right-click it) to save it.'; } else $('dl').hidden = false;
+}
+$('dl').onclick = async () => {
+  if (!shareBlob) return;
+  const fname = `sortswift-wrapped-${S.last.getFullYear()}.png`;
+  if (!(window.claude && window.claude.use)) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(shareBlob); a.download = fname; document.body.append(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); $('dlMsg').textContent = 'Saved.'; return;
+  }
+  const d = await getDl(); if (!d) return;
+  try { await d.save({ filename: fname, data: shareBlob }); $('dlMsg').textContent = 'Saved.'; }
+  catch (e) {
+    const c = e && e.code;
+    $('dlMsg').textContent = c === 'declined' ? 'Download cancelled.' : c === 'rate_limited' ? 'One moment, then try again.'
+      : 'Downloads are not available here. Press and hold the image (or right-click it) to save it.';
+    if (!['declined', 'rate_limited'].includes(c)) $('dl').hidden = true;
+  }
+};
+
+function load(rows) {
+  try { render(WrappedCompute(rows)); $('status').className = ''; $('status').textContent = ''; openStage(); makeShare(S); }
+  catch (e) { $('status').className = 'err'; $('status').textContent = e.message; }
+}
+function readFile(f) {
+  if (!f) return;
+  $('status').className = ''; $('status').textContent = `Reading ${f.name}…`;
+  Papa.parse(f, { header: true, skipEmptyLines: true, transformHeader: h => h.replace(/^﻿/, '').trim(),
+    complete: r => load(r.data),
+    error: () => { $('status').className = 'err'; $('status').textContent = 'That file could not be read as a CSV.'; } });
+}
+
+$('pack').onclick = rip;
+$('slot').addEventListener('click', advance);
+$('stage').addEventListener('keydown', e => { if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) { e.preventDefault(); advance(); } });
+$('skip').onclick = summary;
+$('replay').onclick = openStage;
+$('again').onclick = () => { phase = 'start'; $('file').value = ''; document.body.classList.remove('done'); $('start').hidden = false; window.scrollTo(0, 0); };
+$('file').onchange = e => readFile(e.target.files[0]);
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
+['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
+document.addEventListener('drop', e => { if (phase === 'start' || phase === 'summary') readFile(e.dataTransfer.files[0]); });
+$('copy').onclick = async () => {
+  if (!S) return;
+  const t = `My SortSwift Wrapped: ${n0(S.orders)} orders and ${n0(S.units)} cards sold. Best channel ${S.channels[0].name}, top game ${S.games[0].name}, biggest sale ${S.big.name} at ${usd(S.big.price)}. Most sold: ${S.cards[0].name} (${n0(S.cards[0].u)}).`;
+  try { await navigator.clipboard.writeText(t); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copy blocked'; }
+  setTimeout(() => $('copy').textContent = 'Copy summary', 1800);
+};
+}
+</script>
+</body>
+</html>
